@@ -34,7 +34,7 @@ def completing_future(
 @contextlib.contextmanager
 def completing_future(
     value: typing.Any = None,
-) -> collections.abc.Iterator[asyncio.Future[typing.Any]]:
+) -> collections.abc.Generator[asyncio.Future[typing.Any]]:
     """A context manager that returns a new asyncio.Future which will be done
     with the passed value on context exit unless the context exits with an
     exception in which case the future also raises the exception. Even though

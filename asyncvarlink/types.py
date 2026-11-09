@@ -261,7 +261,7 @@ class FutureCounted:
 
     @classmethod
     @contextlib.contextmanager
-    def new_managed(cls) -> collections.abc.Iterator[typing.Self]:
+    def new_managed(cls) -> collections.abc.Generator[typing.Self]:
         """Create a managed object whose lifetime is managed in a context
         manager.
         """

@@ -43,7 +43,7 @@ class ConversionError(Exception):
 
     @classmethod
     @contextlib.contextmanager
-    def context(cls, where: str | int) -> collections.abc.Iterator[None]:
+    def context(cls, where: str | int) -> collections.abc.Generator[None]:
         """If a ConversionError passes through this context manager, push the
         location where onto the location stack as it passes through.
         """

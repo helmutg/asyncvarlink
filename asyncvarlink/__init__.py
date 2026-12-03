@@ -23,26 +23,26 @@ from .error import (
 from .interface import (
     AnnotatedResult,
     LastResult,
+    VarlinkInterface,
+    VarlinkMethodSignature,
     varlinkmethod,
     varlinksignature,
-    VarlinkMethodSignature,
-    VarlinkInterface,
 )
 from .message import VarlinkMethodCall, VarlinkMethodReply
 from .protocol import VarlinkBaseProtocol, VarlinkProtocol, VarlinkTransport
 from .serverprotocol import (
     VarlinkInterfaceRegistry,
-    VarlinkServerProtocol,
     VarlinkInterfaceServerProtocol,
+    VarlinkServerProtocol,
 )
 
 # Not re-exporting .serviceinterface
 from .types import FileDescriptor, FileDescriptorArray
 from .util import (
+    VarlinkUnixServer,
     connect_unix_varlink,
     create_unix_server,
     get_listen_fd,
-    VarlinkUnixServer,
 )
 
 __all__ = [

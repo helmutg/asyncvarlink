@@ -14,8 +14,8 @@ import typing
 from .types import (
     FileDescriptor,
     FileDescriptorArray,
-    JSONValue,
     JSONObject,
+    JSONValue,
     override,
 )
 

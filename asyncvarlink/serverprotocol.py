@@ -10,7 +10,7 @@ import logging
 import typing
 
 from .conversion import ConversionError, FileDescriptorVarlinkType
-from .error import VarlinkErrorReply, GenericVarlinkErrorReply
+from .error import GenericVarlinkErrorReply, VarlinkErrorReply
 from .interface import (
     AnnotatedResult,
     VarlinkInterface,

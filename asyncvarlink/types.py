@@ -182,7 +182,7 @@ class FileDescriptor:
             self.close()
 
     @override
-    def __eq__(self, other: typing.Any) -> bool:
+    def __eq__(self, other: object) -> bool:
         """Compare two file descriptors. Comparison to integers, None or
         objects with a fileno method may succeed. Ownership is not considered
         for comparison.
@@ -192,7 +192,9 @@ class FileDescriptor:
         except ValueError:
             selffileno = None
         try:
-            otherfileno = get_fileno(other)
+            # We are not supposed to pass arbitrary objects to get_fileno, but
+            # it is written defensively and raises TypeError in those cases.
+            otherfileno = get_fileno(other)  # type: ignore
         except TypeError:
             return NotImplemented
         except ValueError:

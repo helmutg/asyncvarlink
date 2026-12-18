@@ -112,7 +112,7 @@ class ServerTests(StrictAsyncioTestCase):
     @contextlib.asynccontextmanager
     async def connected_server(
         self,
-    ) -> collections.abc.AsyncIterator[tuple[socket.socket, socket.socket]]:
+    ) -> collections.abc.AsyncGenerator[tuple[socket.socket, socket.socket]]:
         loop = asyncio.get_running_loop()
         sock1, sock2 = socket.socketpair(
             type=socket.SOCK_STREAM | socket.SOCK_NONBLOCK
@@ -134,7 +134,7 @@ class ServerTests(StrictAsyncioTestCase):
     @contextlib.asynccontextmanager
     async def piped_server(
         self,
-    ) -> collections.abc.AsyncIterator[tuple[FileDescriptor, FileDescriptor]]:
+    ) -> collections.abc.AsyncGenerator[tuple[FileDescriptor, FileDescriptor]]:
         loop = asyncio.get_running_loop()
         self.protocol = VarlinkInterfaceServerProtocol(self.registry)
         pipe1r, pipe1w = FileDescriptor.make_pipe()

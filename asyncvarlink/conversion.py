@@ -8,6 +8,7 @@ import contextlib
 import dataclasses
 import enum
 import functools
+import math
 import types
 import typing
 
@@ -132,7 +133,7 @@ class VarlinkType:
                 if issubclass(tobj, int):
                     return SimpleVarlinkType("int", int)
                 if issubclass(tobj, float):
-                    return SimpleVarlinkType("float", float, int)
+                    return FloatVarlinkType()
                 if issubclass(tobj, str):
                     return SimpleVarlinkType("string", str)
                 if issubclass(tobj, enum.Enum):
@@ -213,10 +214,9 @@ def _merge_typedefs(
 class SimpleVarlinkType(VarlinkType):
     """A varlink type representing a base type such as int or str."""
 
-    def __init__(self, varlinktype: str, pythontype: type, *convertible: type):
+    def __init__(self, varlinktype: str, pythontype: type):
         self.as_type = pythontype
         self.as_varlink = varlinktype
-        self._convertible = tuple(convertible)
 
     @override
     def tojson(
@@ -224,14 +224,6 @@ class SimpleVarlinkType(VarlinkType):
     ) -> JSONValue:
         if isinstance(obj, self.as_type):
             return typing.cast(JSONValue, obj)
-        if isinstance(obj, self._convertible):
-            try:
-                return typing.cast(JSONValue, self.as_type(obj))
-            except Exception as exc:
-                raise ConversionError(
-                    f"expected {self.as_varlink}, but failed to convert from "
-                    f"{type(obj).__name__}"
-                ) from exc
         raise ConversionError.expected(self.as_varlink, obj)
 
     @override
@@ -240,23 +232,58 @@ class SimpleVarlinkType(VarlinkType):
     ) -> typing.Any:
         if isinstance(obj, self.as_type):
             return obj
-        if isinstance(obj, self._convertible):
-            try:
-                return self.as_type(obj)
-            except Exception as exc:
-                raise ConversionError(
-                    f"expected {self.as_varlink}, but failed to convert from "
-                    f"{type(obj).__name__}"
-                ) from exc
         raise ConversionError.expected(self.as_varlink, obj)
 
     @override
     def __repr__(self) -> str:
-        typestr = ", ".join(
-            tobj.__name__ if tobj in {bool, float, int, str} else repr(tobj)
-            for tobj in (self.as_type,) + self._convertible
-        )
+        if self.as_type in {bool, int, str}:
+            typestr = self.as_type.__name__
+        else:
+            typestr = repr(self.as_type)
         return f"{self.__class__.__name__}({self.as_varlink!r}, {typestr})"
+
+
+class FloatVarlinkType(VarlinkType):
+    """A varlink type representing float."""
+
+    as_type = float
+    as_varlink = "float"
+
+    @override
+    def tojson(
+        self, obj: typing.Any, oobstate: OOBTypeState = None
+    ) -> JSONValue:
+        if isinstance(obj, float):
+            val = obj
+        else:
+            if not isinstance(obj, int):
+                raise ConversionError.expected("float", obj)
+            try:
+                val = float(obj)
+            except OverflowError as exc:
+                raise ConversionError(
+                    "implicit conversion from int to float overflowed"
+                ) from exc
+        if not math.isfinite(val):
+            raise ConversionError("expected finite float")
+        return val
+
+    @override
+    def fromjson(self, obj: JSONValue, oobstate: OOBTypeState = None) -> float:
+        if isinstance(obj, float):
+            return obj
+        if not isinstance(obj, int):
+            raise ConversionError.expected("float", obj)
+        try:
+            return float(obj)
+        except OverflowError as exc:
+            raise ConversionError(
+                "implicit conversion from int to float overflowed"
+            ) from exc
+
+    @override
+    def __repr__(self) -> str:
+        return f"{self.__class__.__name__}()"
 
 
 class OptionalVarlinkType(VarlinkType):

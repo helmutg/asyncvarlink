@@ -16,6 +16,7 @@ from asyncvarlink.conversion import (
     DictVarlinkType,
     EnumVarlinkType,
     FileDescriptorVarlinkType,
+    FloatVarlinkType,
     ForeignVarlinkType,
     ListVarlinkType,
     LiteralVarlinkType,
@@ -113,9 +114,9 @@ mocked_fds = [MockedFd(n) for n in range(10)]
 
 
 def representable(vt: VarlinkType) -> st.SearchStrategy[typing.Any]:
+    if isinstance(vt, FloatVarlinkType):
+        return st.floats(allow_nan=False, allow_infinity=False)
     if isinstance(vt, (SimpleVarlinkType, EnumVarlinkType)):
-        if vt.as_type == float:
-            return st.floats(allow_nan=False)
         return st.from_type(vt.as_type)
     if isinstance(vt, LiteralVarlinkType):
         return st.sampled_from(sorted(vt._values))
@@ -142,7 +143,7 @@ def representable(vt: VarlinkType) -> st.SearchStrategy[typing.Any]:
         assert vt.as_type is Quantity
         return st.builds(
             Quantity,
-            value=st.floats(allow_nan=False),
+            value=st.floats(allow_nan=False, allow_infinity=False),
             unit=st.from_type(str),
         )
     assert isinstance(vt, ForeignVarlinkType)

@@ -460,7 +460,7 @@ class VarlinkTransport(asyncio.BaseTransport):
         # fds as the _sendqueue is now empty.
 
 
-_JSONEncoder = json.JSONEncoder(separators=(",", ":"))
+_JSONEncoder = json.JSONEncoder(allow_nan=False, separators=(",", ":"))
 
 
 class VarlinkProtocol(VarlinkBaseProtocol):

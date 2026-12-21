@@ -748,6 +748,8 @@ class FileDescriptorVarlinkType(VarlinkType):
         """
         if not isinstance(obj, int):
             raise ConversionError.expected("int", obj)
+        if obj < 0:
+            raise ConversionError.expected("valid index", obj)
         if oobstate is None:
             raise ConversionError(
                 "cannot unrepresent a file descriptor without oobstate"

@@ -55,6 +55,7 @@ error MethodNotImplemented (method: string)
 error InvalidParameter (parameter: string)
 error PermissionDenied ()
 error ExpectedMore ()
+error ExpectedUpgrade ()
 """,
                 },
             ),

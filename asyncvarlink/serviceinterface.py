@@ -12,6 +12,7 @@ from .serverprotocol import VarlinkInterfaceRegistry
 # import its exceptions from this module.
 from .serviceerrors import (
     ExpectedMore,
+    ExpectedUpgrade,
     InterfaceNotFound,
     InvalidParameter,
     MethodNotFound,
@@ -43,6 +44,7 @@ class VarlinkServiceInterface(VarlinkInterface, name="org.varlink.service"):
         InvalidParameter,
         PermissionDenied,
         ExpectedMore,
+        ExpectedUpgrade,
     )
 
     class _GetInfoResult(typing.TypedDict):

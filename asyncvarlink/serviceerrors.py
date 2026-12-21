@@ -61,3 +61,12 @@ class ExpectedMore(TypedVarlinkErrorReply, interface="org.varlink.service"):
 
     class Parameters:
         pass
+
+
+class ExpectedUpgrade(TypedVarlinkErrorReply, interface="org.varlink.service"):
+    """A method was expecting to be called with "upgrade": true, but was called
+    without.
+    """
+
+    class Parameters:
+        pass

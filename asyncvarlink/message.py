@@ -85,6 +85,9 @@ class VarlinkMethodCall:
             )
         if sum((oneway, more, upgrade)) > 1:
             raise ValueError("cannot combine oneway, more or upgrade")
+        for field in extensions:
+            if "." not in field:
+                raise ValueError(f"unexpected non-extension field {field!r}")
         return cls(
             method,
             parameters,
@@ -167,11 +170,17 @@ class VarlinkMethodReply:
                 f"{continues.__class__.__name__}"
             )
         error = extensions.pop("error", None)
-        if error is not None and not isinstance(error, str):
-            raise TypeError(
-                f"reply property error must be str, is "
-                f"{error.__class__.__name__}"
-            )
+        if error is not None:
+            if not isinstance(error, str):
+                raise TypeError(
+                    f"reply property error must be str, is "
+                    f"{error.__class__.__name__}"
+                )
+            if continues:
+                raise ValueError("an error reply must not set continues")
+        for field in extensions:
+            if "." not in field:
+                raise ValueError(f"unexpected non-extension field {field!r}")
         return VarlinkMethodReply(parameters, continues, error, extensions)
 
     def tojson(self) -> JSONObject:

@@ -179,8 +179,14 @@ class ClientTests(StrictAsyncioTestCase):
 
     async def test_missing_fields(self) -> None:
         fut = asyncio.ensure_future(self.proxy.Method(argument="spam"))
-        await async_send_fds(self.sock1, b'{"missing fields":0}\0')
+        await async_send_fds(self.sock1, b'{"missing.fields":0}\0')
         with self.assertRaises(ConversionError):
+            await fut
+
+    async def test_bad_extension(self) -> None:
+        fut = asyncio.ensure_future(self.proxy.Method(argument="spam"))
+        await async_send_fds(self.sock1, b'{"badextension":0}\0')
+        with self.assertRaises(ValueError):
             await fut
 
     async def test_return_fd(self) -> None:

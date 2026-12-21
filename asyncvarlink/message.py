@@ -58,7 +58,9 @@ class VarlinkMethodCall:
                 f"{method.__class__.__name__}"
             )
         parameters = extensions.pop("parameters", {})
-        if not isinstance(parameters, dict):
+        if parameters is None:
+            parameters = {}
+        elif not isinstance(parameters, dict):
             raise TypeError(
                 f"call parameters must be map, are "
                 f"{parameters.__class__.__name__}"

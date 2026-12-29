@@ -158,7 +158,9 @@ class VarlinkMethodReply:
             )
         extensions = obj.copy()
         parameters = extensions.pop("parameters", {})
-        if not isinstance(parameters, dict):
+        if parameters is None:
+            parameters = {}
+        elif not isinstance(parameters, dict):
             raise TypeError(
                 f"reply parameters must be map, are "
                 f"{parameters.__class__.__name__}"

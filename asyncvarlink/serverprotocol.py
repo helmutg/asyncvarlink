@@ -229,7 +229,12 @@ class VarlinkServerProtocol(VarlinkProtocol):
             return None
 
     @override
-    def error_received(self) -> None:
+    def error_received(
+        self,
+        err: Exception,
+        _data: bytes,
+        _fds: FileDescriptorArray | None,
+    ) -> None:
         self.close()
 
     @override

@@ -237,14 +237,12 @@ def get_listen_fd(name: str) -> FileDescriptor | None:
         return None
     if fds < 1 or pid != os.getpid():
         return None
-    if fds == 1:
-        if os.environ.get("LISTEN_FDNAMES", name) != name:
-            return None
-        return FileDescriptor(3, should_close=True)
     try:
         names = os.environ["LISTEN_FDNAMES"].split(":")
     except KeyError:
-        return None
+        if fds > 1:
+            return None
+        return FileDescriptor(3, should_close=True)
     if len(names) != fds:
         return None
     try:

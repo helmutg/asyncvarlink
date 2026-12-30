@@ -229,6 +229,10 @@ class VarlinkServerProtocol(VarlinkProtocol):
             return None
 
     @override
+    def error_received(self) -> None:
+        self.close()
+
+    @override
     def eof_received(self) -> None:
         super().eof_received()
         self._closing = True

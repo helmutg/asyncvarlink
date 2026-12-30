@@ -345,8 +345,7 @@ class FileDescriptorArray(FutureCounted):
                 )
             else:
                 fd = FileDescriptor(fdlike, should_close=True)
-                if fileno is not None:
-                    self._by_fileno[fileno] = len(self._by_position)
+                self._by_fileno[fileno] = len(self._by_position)
                 self._by_position.append(fd)
 
     def __bool__(self) -> bool:

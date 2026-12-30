@@ -509,6 +509,7 @@ class VarlinkProtocol(VarlinkBaseProtocol):
             try:
                 obj = json.loads(reqdata)
             except json.decoder.JSONDecodeError as err:
+                _logger.warning("received invalid JSON", exc_info=True)
                 call = functools.partial(
                     self.error_received, err, reqdata, fds
                 )
@@ -516,6 +517,7 @@ class VarlinkProtocol(VarlinkBaseProtocol):
                 if isinstance(obj, dict):
                     call = functools.partial(self.request_received, obj, fds)
                 else:
+                    _logger.warning("received non-object message")
                     call = functools.partial(
                         self.error_received,
                         TypeError("received JSON value is not an object"),

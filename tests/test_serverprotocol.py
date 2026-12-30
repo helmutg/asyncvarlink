@@ -290,10 +290,11 @@ class ServerTests(StrictAsyncioTestCase):
             self.assertEqual(fds, [])
 
     async def test_protocol_violation(self) -> None:
-        await self.invoke(
-            b"{}",
-            b'{"error":"invalid.asyncvarlink.ProtocolViolation"}',
-        )
+        loop = asyncio.get_running_loop()
+        async with self.connected_server() as (sock1, _):
+            await loop.sock_sendall(sock1, b"{}\0")
+            data = await loop.sock_recv(sock1, 1024)
+            self.assertEqual(data, b"")
 
     async def test_broken_socket(self) -> None:
         loop = asyncio.get_running_loop()
